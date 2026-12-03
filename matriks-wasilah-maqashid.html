@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Matriks Interaksi Hukum Sarana (Wasilah) dan Tujuan (Maqshad)</title>
+  <style>
+    :root {
+      --bg-page: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --border-color: #e2e8f0;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.08);
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 6px;
+
+      /* Warna Semantik 4 Kuadran */
+      --q1-main: #059669;
+      --q1-bg: #ecfdf5;
+      --q1-border: #a7f3d0;
+
+      --q2-main: #d97706;
+      --q2-bg: #fffbeb;
+      --q2-border: #fde68a;
+
+      --q3-main: #dc2626;
+      --q3-bg: #fef2f2;
+      --q3-border: #fecaca;
+
+      --q4-main: #2563eb;
+      --q4-bg: #eff6ff;
+      --q4-border: #bfdbfe;
+
+      --root-main: #1e293b;
+      --root-bg: #0f172a;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.55;
+      padding: 20px;
+    }
+
+    .app-container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    /* Header & Toolbar */
+    .header-bar {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 18px 22px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .header-title-group h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+    }
+
+    .header-title-group p {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .controls-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .filter-pills {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      padding: 4px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-color);
+      gap: 4px;
+    }
+
+    .btn-filter {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-filter:hover {
+      color: var(--text-primary);
+    }
+
+    .btn-filter.active {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .step-nav {
+      display: inline-flex;
+      gap: 6px;
+    }
+
+    .btn-step {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .btn-step:hover {
+      background: var(--bg-subtle);
+      border-color: #cbd5e1;
+    }
+
+    /* Main Workspace Grid */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) {
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Diagram Canvas */
+    .diagram-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 22px 20px;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .svg-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .diagram-nodes {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 28px;
+    }
+
+    /* Root Node */
+    .root-node {
+      background: var(--root-bg);
+      color: #ffffff;
+      padding: 12px 22px;
+      border-radius: var(--radius-md);
+      text-align: center;
+      box-shadow: var(--shadow-md);
+      max-width: 420px;
+      width: 100%;
+      border: 1px solid #334155;
+    }
+
+    .root-node .root-kicker {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #94a3b8;
+      font-weight: 700;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .root-node .root-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    /* Branch Columns */
+    .branches-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      width: 100%;
+    }
+
+    @media (max-width: 580px) {
+      .branches-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .branch-column {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .branch-column.dimmed {
+      opacity: 0.32;
+    }
+
+    .branch-header {
+      background: var(--bg-subtle);
+      border: 1.5px solid #cbd5e1;
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      text-align: center;
+      transition: all 0.25s ease;
+    }
+
+    .branch-header.active-branch {
+      border-color: var(--text-primary);
+      background: #e2e8f0;
+    }
+
+    .branch-header .branch-tag {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .branch-header .branch-name {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    /* Quadrant Cards */
+    .quad-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 14px 15px;
+      cursor: pointer;
+      transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+      position: relative;
+      text-align: left;
+      width: 100%;
+    }
+
+    .quad-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .quad-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .quad-code {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .quad-ruling-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: var(--radius-sm);
+    }
+
+    .quad-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .quad-kaidah-preview {
+      font-size: 0.78rem;
+      font-style: italic;
+      color: var(--text-secondary);
+    }
+
+    /* Theme per Quadrant */
+    .quad-card[data-id="q1"] .quad-code { background: var(--q1-bg); color: var(--q1-main); }
+    .quad-card[data-id="q1"] .quad-ruling-pill { background: var(--q1-bg); color: var(--q1-main); border: 1px solid var(--q1-border); }
+    .quad-card[data-id="q1"].selected {
+      border-color: var(--q1-main);
+      background: var(--q1-bg);
+      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.14);
+    }
+
+    .quad-card[data-id="q2"] .quad-code { background: var(--q2-bg); color: var(--q2-main); }
+    .quad-card[data-id="q2"] .quad-ruling-pill { background: var(--q2-bg); color: var(--q2-main); border: 1px solid var(--q2-border); }
+    .quad-card[data-id="q2"].selected {
+      border-color: var(--q2-main);
+      background: var(--q2-bg);
+      box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.14);
+    }
+
+    .quad-card[data-id="q3"] .quad-code { background: var(--q3-bg); color: var(--q3-main); }
+    .quad-card[data-id="q3"] .quad-ruling-pill { background: var(--q3-bg); color: var(--q3-main); border: 1px solid var(--q3-border); }
+    .quad-card[data-id="q3"].selected {
+      border-color: var(--q3-main);
+      background: var(--q3-bg);
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.14);
+    }
+
+    .quad-card[data-id="q4"] .quad-code { background: var(--q4-bg); color: var(--q4-main); }
+    .quad-card[data-id="q4"] .quad-ruling-pill { background: var(--q4-bg); color: var(--q4-main); border: 1px solid var(--q4-border); }
+    .quad-card[data-id="q4"].selected {
+      border-color: var(--q4-main);
+      background: var(--q4-bg);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+
+    /* Inspection Panel */
+    .inspector-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.25s ease;
+    }
+
+    .inspector-header {
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+    }
+
+    .inspector-badge-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .inspector-badge {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .inspector-step-count {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .inspector-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.35;
+    }
+
+    .status-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .status-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+    }
+
+    .status-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .status-value {
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .ruling-banner {
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      border: 1px solid;
+    }
+
+    .ruling-banner .status-label {
+      color: inherit;
+      opacity: 0.85;
+    }
+
+    .ruling-banner .ruling-text {
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .detail-block {
+      margin-bottom: 14px;
+    }
+
+    .detail-block:last-child {
+      margin-bottom: 0;
+    }
+
+    .detail-heading {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .kaidah-box {
+      background: var(--bg-subtle);
+      border-left: 3.5px solid var(--text-primary);
+      padding: 10px 12px;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    }
+
+    .kaidah-arabic {
+      font-family: "Traditional Arabic", "Amiri", "Scheherazade New", Georgia, serif;
+      font-size: 1.15rem;
+      direction: rtl;
+      text-align: right;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+      font-weight: 700;
+    }
+
+    .kaidah-latin {
+      font-size: 0.85rem;
+      font-weight: 600;
+      font-style: italic;
+      color: var(--text-primary);
+    }
+
+    .mechanism-text {
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+    }
+
+    .examples-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .examples-list li {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      padding-left: 16px;
+      position: relative;
+    }
+
+    .examples-list li::before {
+      content: "•";
+      position: absolute;
+      left: 3px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .keyboard-hint {
+      margin-top: 14px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-align: right;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header & Controls -->
+    <header class="header-bar">
+      <div class="header-title-group">
+        <h1>Matriks Interaksi Hukum Sarana (<em>Wasilah</em>) dan Tujuan (<em>Maqshad</em>)</h1>
+        <p>Klik salah satu kuadran atau gunakan navigasi langkah untuk membedah kaidah ushul dan contoh aplikasinya</p>
+      </div>
+
+      <div class="controls-group">
+        <div class="filter-pills" role="group" aria-label="Filter Kelompok Sarana">
+          <button type="button" class="btn-filter active" data-filter="all">Semua Kuadran</button>
+          <button type="button" class="btn-filter" data-filter="mubah">Sarana Mubah</button>
+          <button type="button" class="btn-filter" data-filter="haram">Sarana Haram</button>
+        </div>
+
+        <div class="step-nav">
+          <button type="button" class="btn-step" id="btnPrev" title="Kuadran Sebelumnya">&larr; Sebelumnya</button>
+          <button type="button" class="btn-step" id="btnNext" title="Kuadran Berikutnya">Berikutnya &rarr;</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Interactive Grid -->
+    <main class="workspace-grid">
+      <!-- Left: Interactive Tree & Quadrant Matrix -->
+      <section class="diagram-panel" id="diagramPanel">
+        <svg class="svg-layer" id="connectorSvg" aria-hidden="true"></svg>
+
+        <div class="diagram-nodes">
+          <!-- Root Node -->
+          <div class="root-node" id="nodeRoot">
+            <span class="root-kicker">Arsitektur Maqashid Syari'ah</span>
+            <div class="root-title">Penentuan Hukum Sarana (<em>Wasilah</em>)</div>
+          </div>
+
+          <!-- Two Main Branches -->
+          <div class="branches-row">
+            <!-- Branch 1: Sarana Mubah -->
+            <div class="branch-column" id="branchMubah" data-group="mubah">
+              <div class="branch-header" id="headerMubah">
+                <span class="branch-tag">Jalur Pertama</span>
+                <div class="branch-name">Sarana Hukum Asal Mubah</div>
+              </div>
+
+              <button type="button" class="quad-card" id="card-q1" data-id="q1" data-group="mubah">
+                <div class="quad-card-top">
+                  <span class="quad-code">Kuadran I</span>
+                  <span class="quad-ruling-pill">Wajib / Sunnah</span>
+                </div>
+                <div class="quad-title">Sarana Mubah + Tujuan Wajib / Mulia</div>
+                <div class="quad-kaidah-preview">Al-wasilah laha ahkamul maqashid (Fath adz-Dzara'i')</div>
+              </button>
+
+              <button type="button" class="quad-card" id="card-q2" data-id="q2" data-group="mubah">
+                <div class="quad-card-top">
+                  <span class="quad-code">Kuadran II</span>
+                  <span class="quad-ruling-pill">Haram / Makruh</span>
+                </div>
+                <div class="quad-title">Sarana Mubah + Tujuan Haram / Mafsadat</div>
+                <div class="quad-kaidah-preview">Al-wasilah laha ahkamul maqashid (Sadd adz-Dzara'i')</div>
+              </button>
+            </div>
+
+            <!-- Branch 2: Sarana Haram -->
+            <div class="branch-column" id="branchHaram" data-group="haram">
+              <div class="branch-header" id="headerHaram">
+                <span class="branch-tag">Jalur Kedua</span>
+                <div class="branch-name">Sarana Hukum Asal Haram</div>
+              </div>
+
+              <button type="button" class="quad-card" id="card-q3" data-id="q3" data-group="haram">
+                <div class="quad-card-top">
+                  <span class="quad-code">Kuadran III</span>
+                  <span class="quad-ruling-pill">Haram Mutlak</span>
+                </div>
+                <div class="quad-title">Sarana Haram + Tujuan Mulia (Tanpa Dalil)</div>
+                <div class="quad-kaidah-preview">Al-ghayah la tubarrirul wasilah illa bidalil</div>
+              </button>
+
+              <button type="button" class="quad-card" id="card-q4" data-id="q4" data-group="haram">
+                <div class="quad-card-top">
+                  <span class="quad-code">Kuadran IV</span>
+                  <span class="quad-ruling-pill">Boleh Terbatas</span>
+                </div>
+                <div class="quad-title">Sarana Haram + Tujuan Mulia (Dengan Dalil)</div>
+                <div class="quad-kaidah-preview">Illa bidalil &amp; Adh-dharurah tuqaddaru biqadariha</div>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Inspection Detail Panel -->
+      <aside class="inspector-panel" id="inspectorPanel" aria-live="polite">
+        <div class="inspector-header">
+          <div class="inspector-badge-row">
+            <span class="inspector-badge" id="inspBadge">Kuadran I</span>
+            <span class="inspector-step-count" id="inspStep">1 dari 4</span>
+          </div>
+          <h2 class="inspector-title" id="inspTitle">Sarana Mubah + Tujuan Wajib / Mulia</h2>
+        </div>
+
+        <div class="status-grid">
+          <div class="status-box">
+            <div class="status-label">Status Asal Sarana</div>
+            <div class="status-value" id="inspSarana">-</div>
+          </div>
+          <div class="status-box">
+            <div class="status-label">Status Tujuan</div>
+            <div class="status-value" id="inspTujuan">-</div>
+          </div>
+        </div>
+
+        <div class="ruling-banner" id="inspRulingBanner">
+          <div class="status-label">Hukum Akhir Sarana</div>
+          <div class="ruling-text" id="inspRuling">-</div>
+        </div>
+
+        <div class="detail-block">
+          <div class="detail-heading">Kaidah Ushul &amp; Fikih yang Berlaku</div>
+          <div class="kaidah-box" id="inspKaidahBox">
+            <div class="kaidah-arabic" id="inspKaidahArabic"></div>
+            <div class="kaidah-latin" id="inspKaidahLatin"></div>
+          </div>
+        </div>
+
+        <div class="detail-block">
+          <div class="detail-heading">Mekanisme Penalaran Ushul</div>
+          <p class="mechanism-text" id="inspMechanism">-</p>
+        </div>
+
+        <div class="detail-block">
+          <div class="detail-heading">Contoh Aplikasi Klasik &amp; Kontemporer</div>
+          <ul class="examples-list" id="inspExamples"></ul>
+        </div>
+      </aside>
+    </main>
+
+    <div class="keyboard-hint">Tips: Gunakan tombol panah kiri (&larr;) dan kanan (&rarr;) pada keyboard untuk berpindah antar-kuadran.</div>
+  </div>
+
+  <script>
+    (function () {
+      const quadrantsData = [
+        {
+          id: "q1",
+          code: "Kuadran I",
+          group: "mubah",
+          title: "Sarana Mubah + Tujuan Wajib / Mulia",
+          statusSarana: "Mubah / Netral (Ma'dzun fiha)",
+          statusTujuan: "Wajib atau Sunnah (Maslahat Syar'i)",
+          hukumAkhir: "Menjadi Wajib atau Sunnah",
+          kaidahArabic: "لِلْوَسَائِلِ أَحْكَامُ الْمَقَاصِدِ — وَمَا لَا يَتِمُّ الْوَاجِبُ إِلَّا بِهِ فَهُوَ وَاجِبٌ",
+          kaidahLatin: "Al-wasilah laha ahkamul maqashid & Ma la yatimmul wajib illa bihi fahuwa wajib",
+          mechanism:
+            "Fath adz-dzara'i' (membuka dan mewajibkan sarana mubah yang menjadi prasyarat mutlak terlaksananya kewajiban syariat). Hukum sarana ditarik naik mengikuti derajat kewajiban tujuan yang ditujunya.",
+          examples: [
+            "Membeli air bersih seharga pasar yang wajar agar dapat melaksanakan wudu untuk salat wajib.",
+            "Melakukan perjalanan (safar) dan mengalokasikan waktu demi menuntut ilmu agama yang berstatus fardu ain.",
+            "Mencatat transaksi utang-piutang secara tertulis dan menghadirkan saksi (QS. Al-Baqarah: 282) untuk menjaga harta (hifzh al-mal).",
+            "Membangun sistem administrasi dan audit digital modern untuk menopang tata kelola zakat dan wakaf."
+          ],
+          colors: {
+            main: "#059669",
+            bg: "#ecfdf5",
+            border: "#a7f3d0"
+          }
+        },
+        {
+          id: "q2",
+          code: "Kuadran II",
+          group: "mubah",
+          title: "Sarana Mubah + Tujuan Haram / Mafsadat",
+          statusSarana: "Mubah / Netral pada asalnya",
+          statusTujuan: "Haram atau Mafsadat Nyata",
+          hukumAkhir: "Menjadi Haram atau Makruh",
+          kaidahArabic: "لِلْوَسَائِلِ أَحْكَامُ الْمَقَاصِدِ (سَدُّ الذَّرَائِعِ)",
+          kaidahLatin: "Al-wasilah laha ahkamul maqashid — Penerapan Sadd adz-Dzara'i'",
+          mechanism:
+            "Sadd adz-dzara'i' (menutup pintu perbuatan yang pada asalnya mubah apabila diketahui secara pasti atau dugaan kuat akan mengantarkan pada keharaman dan tolong-menolong dalam dosa).",
+          examples: [
+            "Menjual buah anggur kepada pihak yang diketahui secara pasti akan memproduksinya menjadi minuman keras (khamar).",
+            "Menyewakan gedung atau properti komersial untuk operasional tempat perjudian atau transaksi berbasis riba.",
+            "Mengembangkan perangkat lunak atau situs web yang dirancang khusus untuk mengoperasikan sistem judi daring."
+          ],
+          colors: {
+            main: "#d97706",
+            bg: "#fffbeb",
+            border: "#fde68a"
+          }
+        },
+        {
+          id: "q3",
+          code: "Kuadran III",
+          group: "haram",
+          title: "Sarana Haram + Tujuan Mulia (Tanpa Dalil Khusus)",
+          statusSarana: "Haram (Muharram lidzatihi / larangan nas)",
+          statusTujuan: "Mulia / Baik (Tanpa dalil pengecualian)",
+          hukumAkhir: "Tetap Haram Mutlak",
+          kaidahArabic: "الْغَايَةُ لَا تُبَرِّرُ الْوَسِيلَةَ إِلَّا بِدَلِيلٍ",
+          kaidahLatin: "Al-ghayah la tubarrirul wasilah illa bidalil",
+          mechanism:
+            "Menjaga kemurnian proses syar'i (thaharatul wasilah). Niat baik dan tujuan agung tidak memiliki otoritas untuk mengubah status zat atau metode yang diharamkan Allah menjadi halal tanpa dalil pengecualian.",
+          examples: [
+            "Mencuri, melakukan korupsi, atau memungut bunga riba dengan niat menyalurkannya untuk pembangunan masjid dan santunan yatim.",
+            "Melakukan kebohongan publik, memalsukan hadis, atau melakukan suap politik (risywah) demi memenangkan dakwah.",
+            "Berobat dengan khamar atau mendatangi dukun yang mengandung syirik akbar demi meraih kesembuhan fisik."
+          ],
+          colors: {
+            main: "#dc2626",
+            bg: "#fef2f2",
+            border: "#fecaca"
+          }
+        },
+        {
+          id: "q4",
+          code: "Kuadran IV",
+          group: "haram",
+          title: "Sarana Haram + Tujuan Mulia (Dengan Dalil Pengecualian)",
+          statusSarana: "Haram pada hukum asalnya",
+          statusTujuan: "Mulia / Darurat (Disertai dalil pengecualian)",
+          hukumAkhir: "Boleh Secara Terbatas dan Terukur",
+          kaidahArabic: "إِلَّا بِدَلِيلٍ — وَالضَّرُورَةُ تُقَدَّرُ بِقَدَرِهَا",
+          kaidahLatin: "Illa bidalil & Adh-dharurah tuqaddaru biqadariha",
+          mechanism:
+            "Takhshish an-nash dan muwazanah bainal mashalih wal-mafasid (pengecualian langsung dari dalil syar'i yang sahih atau penimbangan mudarat secara ketat sekadar menghilangkan ancaman nyata).",
+          examples: [
+            "Berdusta dalam tiga keadaan terbatas berdasarkan hadis sahih: mendamaikan dua pihak bertikai, strategi perang syar'i, dan menjaga keharmonisan suami-istri.",
+            "Membuka aib atau kekeliruan tokoh penyimpang dalam konteks tahdzir dan jarh wa ta'dil demi melindungi kemurnian agama umat.",
+            "Menyerahkan sejumlah harta kepada pemeras semata-mata untuk mengambil hak sah yang dirampas (daf'uzh-zhulm) tanpa opsi ketiga."
+          ],
+          colors: {
+            main: "#2563eb",
+            bg: "#eff6ff",
+            border: "#bfdbfe"
+          }
+        }
+      ];
+
+      let currentIndex = 0;
+      let currentFilter = "all";
+
+      // DOM References
+      const filterButtons = document.querySelectorAll(".btn-filter");
+      const quadCards = document.querySelectorAll(".quad-card");
+      const branchMubah = document.getElementById("branchMubah");
+      const branchHaram = document.getElementById("branchHaram");
+      const headerMubah = document.getElementById("headerMubah");
+      const headerHaram = document.getElementById("headerHaram");
+
+      const inspBadge = document.getElementById("inspBadge");
+      const inspStep = document.getElementById("inspStep");
+      const inspTitle = document.getElementById("inspTitle");
+      const inspSarana = document.getElementById("inspSarana");
+      const inspTujuan = document.getElementById("inspTujuan");
+      const inspRulingBanner = document.getElementById("inspRulingBanner");
+      const inspRuling = document.getElementById("inspRuling");
+      const inspKaidahBox = document.getElementById("inspKaidahBox");
+      const inspKaidahArabic = document.getElementById("inspKaidahArabic");
+      const inspKaidahLatin = document.getElementById("inspKaidahLatin");
+      const inspMechanism = document.getElementById("inspMechanism");
+      const inspExamples = document.getElementById("inspExamples");
+
+      function renderInspector(index) {
+        const item = quadrantsData[index];
+        inspBadge.textContent = item.code;
+        inspBadge.style.backgroundColor = item.colors.bg;
+        inspBadge.style.color = item.colors.main;
+
+        inspStep.textContent = `${index + 1} dari ${quadrantsData.length}`;
+        inspTitle.textContent = item.title;
+        inspSarana.textContent = item.statusSarana;
+        inspTujuan.textContent = item.statusTujuan;
+
+        inspRulingBanner.style.backgroundColor = item.colors.bg;
+        inspRulingBanner.style.borderColor = item.colors.border;
+        inspRulingBanner.style.color = item.colors.main;
+        inspRuling.textContent = item.hukumAkhir;
+
+        inspKaidahBox.style.borderLeftColor = item.colors.main;
+        inspKaidahArabic.textContent = item.kaidahArabic;
+        inspKaidahLatin.textContent = item.kaidahLatin;
+        inspMechanism.textContent = item.mechanism;
+
+        inspExamples.innerHTML = "";
+        item.examples.forEach((ex) => {
+          const li = document.createElement("li");
+          li.textContent = ex;
+          inspExamples.appendChild(li);
+        });
+
+        // Update active card & branch states
+        quadCards.forEach((card) => {
+          card.classList.toggle("selected", card.dataset.id === item.id);
+        });
+
+        headerMubah.classList.toggle("active-branch", item.group === "mubah");
+        headerHaram.classList.toggle("active-branch", item.group === "haram");
+
+        drawConnectors();
+      }
+
+      function applyFilter(filter) {
+        currentFilter = filter;
+        filterButtons.forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.filter === filter);
+        });
+
+        branchMubah.classList.toggle("dimmed", filter !== "all" && filter !== "mubah");
+        branchHaram.classList.toggle("dimmed", filter !== "all" && filter !== "haram");
+
+        if (filter !== "all" && quadrantsData[currentIndex].group !== filter) {
+          const firstMatch = quadrantsData.findIndex((q) => q.group === filter);
+          if (firstMatch !== -1) {
+            currentIndex = firstMatch;
+            renderInspector(currentIndex);
+            return;
+          }
+        }
+        drawConnectors();
+      }
+
+      function drawConnectors() {
+        const svg = document.getElementById("connectorSvg");
+        const panel = document.getElementById("diagramPanel");
+        const root = document.getElementById("nodeRoot");
+        if (!svg || !panel || !root) return;
+
+        const panelRect = panel.getBoundingClientRect();
+        svg.setAttribute("viewBox", `0 0 ${panelRect.width} ${panelRect.height}`);
+        const rootRect = root.getBoundingClientRect();
+        const activeItem = quadrantsData[currentIndex];
+
+        const rootX = rootRect.left - panelRect.left + rootRect.width / 2;
+        const rootBottomY = rootRect.bottom - panelRect.top;
+
+        const branches = [
+          { el: headerMubah, group: "mubah", cards: ["card-q1", "card-q2"] },
+          { el: headerHaram, group: "haram", cards: ["card-q3", "card-q4"] }
+        ];
+
+        let pathsHtml = "";
+
+        branches.forEach((b) => {
+          const bRect = b.el.getBoundingClientRect();
+          const bTopX = bRect.left - panelRect.left + bRect.width / 2;
+          const bTopY = bRect.top - panelRect.top;
+          const midY = rootBottomY + (bTopY - rootBottomY) / 2;
+
+          const isBranchActive = activeItem.group === b.group;
+          const isBranchDimmed = currentFilter !== "all" && currentFilter !== b.group;
+          const strokeColor = isBranchActive ? "#0f172a" : "#cbd5e1";
+          const strokeWidth = isBranchActive ? "2.4" : "1.5";
+          const opacity = isBranchDimmed ? "0.25" : "1";
+
+          pathsHtml += `<path d="M ${rootX} ${rootBottomY} L ${rootX} ${midY} L ${bTopX} ${midY} L ${bTopX} ${bTopY}" fill="none" stroke="${strokeColor}" stroke-width="${strokeWidth}" opacity="${opacity}" />`;
+
+          const bBottomY = bRect.bottom - panelRect.top;
+          const leftSpineX = bRect.left - panelRect.left + 14;
+
+          b.cards.forEach((cardId) => {
+            const cardEl = document.getElementById(cardId);
+            if (!cardEl) return;
+            const cRect = cardEl.getBoundingClientRect();
+            const cMidY = cRect.top - panelRect.top + cRect.height / 2;
+            const cLeftX = cRect.left - panelRect.left;
+
+            const isCardActive = cardEl.dataset.id === activeItem.id;
+            const cStroke = isCardActive ? activeItem.colors.main : "#cbd5e1";
+            const cWidth = isCardActive ? "2.4" : "1.4";
+
+            pathsHtml += `<path d="M ${leftSpineX} ${bBottomY} L ${leftSpineX} ${cMidY} L ${cLeftX} ${cMidY}" fill="none" stroke="${cStroke}" stroke-width="${cWidth}" opacity="${opacity}" />`;
+          });
+        });
+
+        svg.innerHTML = pathsHtml;
+      }
+
+      // Event Listeners
+      quadCards.forEach((card) => {
+        card.addEventListener("click", () => {
+          const idx = quadrantsData.findIndex((q) => q.id === card.dataset.id);
+          if (idx !== -1) {
+            currentIndex = idx;
+            if (currentFilter !== "all" && quadrantsData[currentIndex].group !== currentFilter) {
+              applyFilter("all");
+            }
+            renderInspector(currentIndex);
+          }
+        });
+      });
+
+      filterButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          applyFilter(btn.dataset.filter);
+        });
+      });
+
+      document.getElementById("btnPrev").addEventListener("click", () => {
+        currentIndex = (currentIndex - 1 + quadrantsData.length) % quadrantsData.length;
+        if (currentFilter !== "all" && quadrantsData[currentIndex].group !== currentFilter) {
+          applyFilter("all");
+        }
+        renderInspector(currentIndex);
+      });
+
+      document.getElementById("btnNext").addEventListener("click", () => {
+        currentIndex = (currentIndex + 1) % quadrantsData.length;
+        if (currentFilter !== "all" && quadrantsData[currentIndex].group !== currentFilter) {
+          applyFilter("all");
+        }
+        renderInspector(currentIndex);
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowLeft") {
+          document.getElementById("btnPrev").click();
+        } else if (e.key === "ArrowRight") {
+          document.getElementById("btnNext").click();
+        }
+      });
+
+      window.addEventListener("resize", drawConnectors);
+
+      renderInspector(currentIndex);
+      setTimeout(drawConnectors, 50);
+    })();
+  </script>
+</body>
+</html>
